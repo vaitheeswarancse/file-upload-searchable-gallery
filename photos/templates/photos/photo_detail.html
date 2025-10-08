@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ photo.title }}</title>
+<link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+<header>
+    <h1>Photo Gallery</h1>
+    <div class="auth-links">
+        <a href="{% url 'home' %}">Home</a>
+        {% if user.is_authenticated %}
+            <a href="{% url 'logout' %}">Logout</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+        {% endif %}
+    </div>
+</header>
+
+<div class="photo-detail">
+    <img src="{{ photo.image.url }}" alt="{{ photo.title }}">
+    <h2>{{ photo.title }}</h2>
+    <p>{{ photo.description }}</p>
+    {% if photo.tags %}
+    <div class="tags">Tags: {{ photo.tags }}</div>
+    {% endif %}
+
+    <form method="post" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit" name="like" class="like-btn">
+            {% if liked %}Unlike{% else %}Like{% endif %} ({{ photo.likes.count }})
+        </button>
+    </form>
+
+    <a href="{% url 'download_photo' photo.id %}" class="download-btn">Download</a>
+</div>
+
+<div class="comment-section">
+    <h3>Comments ({{ comments.count }})</h3>
+    {% for comment in comments %}
+    <div class="comment-box">
+        <strong>{{ comment.user.username }}</strong>
+        <p>{{ comment.text }}</p>
+    </div>
+    {% empty %}
+    <p>No comments yet.</p>
+    {% endfor %}
+
+    {% if user.is_authenticated %}
+    <form method="post">
+        {% csrf_token %}
+        {{ form.text }}
+        <button type="submit" name="comment" class="upload-btn">Add Comment</button>
+    </form>
+    {% else %}
+    <p><a href="{% url 'login' %}">Login</a> to comment.</p>
+    {% endif %}
+</div>
+</body>
+</html>
